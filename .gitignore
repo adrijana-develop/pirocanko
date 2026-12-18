@@ -1,0 +1,5 @@
+data/
+pipeline/raw/
+pipeline/vero-url.txt
+pipeline/update.log
+.claude/

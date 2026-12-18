@@ -1,0 +1,34 @@
+# Svako jutro preuzme cene, sastavi sajt i objavi ga na GitHub Pages (cene se ne čuvaju u git istoriji).
+name: Cene i objava
+on:
+  schedule: [{ cron: '30 5 * * *' }]   # 05:30 UTC = 06:30/07:30 u Beogradu
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: pages, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.dep.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Istorija cena sa prethodne objave
+        run: |
+          mkdir -p data/history
+          base="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}"
+          for c in maxi megamaxi shopandgo profi maxionline idea mercator roda lidl vero dm lilly univers univerm univerl metro; do
+            curl -sf "$base/data/history/$c.json" -o "data/history/$c.json" || true
+          done
+      - name: Preuzmi cene
+        env: { VERO_URL: '${{ secrets.VERO_URL }}' }
+        run: |
+          [ -n "$VERO_URL" ] && printf '%s' "$VERO_URL" > pipeline/vero-url.txt
+          node pipeline/update.mjs
+      - name: Sastavi sajt
+        run: mkdir _site && cp -r index.html manifest.json sw.js *.svg *.png data _site/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: dep
+        uses: actions/deploy-pages@v4

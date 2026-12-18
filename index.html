@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Piroćanko">
+<title>Piroćanko</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px system-ui,sans-serif;background:#f4f6f4;color:#1a1a1a;padding-bottom:80px}
+header{background:#16a34a;color:#fff;padding:12px 16px;position:sticky;top:0;z-index:2}
+header h1{margin:0 0 8px;font-size:18px}
+#q{width:100%;padding:12px;font-size:16px;border:0;border-radius:8px}
+main{padding:12px;max-width:640px;margin:auto}
+h2{font-size:15px;margin:18px 0 6px;color:#555;text-transform:uppercase;letter-spacing:.04em}
+.card{background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:8px;box-shadow:0 1px 2px #0001}
+.row{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.row .n{flex:1;min-width:0}
+.muted{color:#777;font-size:13px}
+button{font:inherit;border:0;border-radius:8px;padding:8px 12px;background:#e5e7eb;cursor:pointer}
+button.p{background:#16a34a;color:#fff}
+.chip{display:inline-block;margin:0 6px 6px 0;padding:6px 10px;background:#fff;border-radius:16px;box-shadow:0 1px 2px #0001}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:10px 4px;font-size:14px}.seg button.on{background:#16a34a;color:#fff}
+.tot{font-size:22px;font-weight:700}
+.save{color:#16a34a;font-weight:600}
+.warn{color:#b45309;font-size:13px}
+.qty button{padding:4px 10px}
+.chip.on{background:#16a34a;color:#fff}
+.tag{font-size:11px;background:#e8efe8;border-radius:8px;padding:1px 6px;color:#445;white-space:nowrap}
+.th{width:52px;height:52px;object-fit:contain;background:#f3f4f6;border-radius:8px;flex:none}
+.tw{position:relative;width:68px;height:68px;border-radius:12px;background:#f3f4f6;flex:none;display:flex;align-items:center;justify-content:center;font-size:32px;overflow:hidden}
+.tw img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tw img:not([src]){display:none}
+.cb{display:inline-block;color:#fff;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;vertical-align:1px}
+.pr{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:4px;align-items:center}.pr>span{font-size:13px;color:#555}.pr .best{font-size:17px;font-weight:800;color:#111}.pr .best i{font-style:normal;font-size:11px;color:#16a34a;font-weight:700}
+.lg{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:8px;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.3px;vertical-align:middle;margin-right:6px}
+.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;padding:2px}
+.pp{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.pp .qty button{padding:0 8px;min-height:30px}
+.card li{padding:7px 0;border-bottom:1px solid #f3f4f6}.card li:last-child{border:0}.card ul{padding-left:0;list-style:none}
+.li .tw,.card.row>.tw.s,label .tw{width:44px;height:44px;font-size:22px;border-radius:9px}
+.pc{align-items:flex-start;gap:12px}.pc .n{min-width:0}
+.pl{font-size:13px;margin-top:3px;color:#333}
+.hero{border-left:5px solid #16a34a}
+.tot2{font-size:18px;font-weight:600;color:#166534}
+label.btn{display:inline-block;border-radius:8px;padding:8px 12px;background:#e5e7eb;cursor:pointer}
+.dn{text-decoration:line-through;color:#999}
+li label{flex:1;display:flex;align-items:center;gap:8px}
+.chip.off{opacity:.4;text-decoration:line-through}
+.chip{cursor:pointer}
+details summary{cursor:pointer;margin-top:10px;color:#444}
+ul{margin:6px 0 0;padding-left:18px}li{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+#st{padding:6px 16px;font-size:12px;color:#666;text-align:center}
+
+/* --- uređeniji izgled --- */
+body{padding-bottom:84px}
+header{box-shadow:0 2px 6px #0002}
+#q{padding:12px 14px;font-size:16px;box-shadow:inset 0 0 0 1px #0001}
+.card{border-radius:14px;padding:12px 14px;box-shadow:0 1px 3px #0001}
+h2{margin:20px 2px 8px;font-size:12px}
+button{min-height:38px}
+.ghost{width:100%;background:#fff;border:1.5px dashed #9ca3af;color:#374151;margin-top:4px}
+.empty{text-align:center;padding:30px 16px;color:#555}.empty .big{font-size:44px;margin-bottom:6px}
+.list{padding:4px 14px}.li{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0f0f0}.li:last-child{border:0}.li .n{flex:1;min-width:0}
+.x{background:none;color:#9ca3af;padding:4px 8px}
+.row.sh{padding-bottom:4px;border-bottom:1px solid #f0f0f0;margin-bottom:4px}
+.dot{width:11px;height:11px;border-radius:50%;display:inline-block;vertical-align:middle}
+.good{color:#15803d;font-weight:600;font-size:12px}
+.banner{border-left:5px solid #f59e0b;background:#fffbeb}
+.hero{background:linear-gradient(135deg,#f0fdf4,#fff);border-left:5px solid #16a34a}
+.tot{font-size:26px;font-weight:700;color:#14532d}
+.seg{margin-top:10px}
+.chip{padding:7px 12px}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid #d1d5db;background:#fff;max-width:60%}
+#nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid #e5e7eb;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+#nav button{flex:1;background:none;border-radius:0;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:#6b7280;padding:7px 0 6px;position:relative;min-height:54px}
+#nav button.on{color:#16a34a;font-weight:700}
+#nav .ic{font-size:21px;line-height:1}
+#nav i{position:absolute;top:3px;left:calc(50% + 8px);background:#dc2626;color:#fff;font-style:normal;font-size:10px;font-weight:700;border-radius:9px;padding:1px 6px;display:none}
+#toast{position:fixed;bottom:74px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:22px;opacity:0;transition:opacity .2s;z-index:6;pointer-events:none;font-size:14px}
+#toast.on{opacity:1}
+
+/* --- moderan izgled za telefon --- */
+:root{--g:#16a34a;--g2:#15803d;--ink:#0f172a;--mut:#64748b;--line:#e8ecea;--bg:#f4f6f5}
+body{font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(88px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+header{background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);color:var(--ink);box-shadow:0 1px 0 var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+header h1{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:800;letter-spacing:-.3px;color:var(--g2);margin:0 0 10px}
+header h1 img{width:30px;height:30px;border-radius:8px}
+#q{height:46px;padding:0 14px 0 42px;border-radius:14px;background:#eef2f0 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center/20px;box-shadow:none;outline:0;transition:box-shadow .15s,background-color .15s}
+#q:focus{background-color:#fff;box-shadow:0 0 0 2px var(--g)}
+#st{text-align:left;padding:8px 18px 0;color:var(--mut)}
+main{padding:6px 14px 14px}
+h2{font-size:17px;font-weight:800;letter-spacing:-.2px;text-transform:none;color:var(--ink);margin:22px 2px 10px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+button{border-radius:12px;font-weight:600;transition:transform .08s,background .15s}
+button:active{transform:scale(.96)}
+button.p{background:var(--g);color:#fff}
+button[data-add]{width:42px;height:42px;min-height:42px;border-radius:50%;padding:0;font-size:22px;line-height:1;flex:none;box-shadow:0 2px 6px rgba(22,163,74,.35)}
+button[data-fav]{background:none;width:38px;min-height:38px;padding:0;font-size:22px;color:#f59e0b;flex:none}
+button.p[data-done]{height:52px;border-radius:16px;font-size:16px;box-shadow:0 4px 12px rgba(22,163,74,.3)}
+.x{min-height:30px}
+.chip{border:1px solid var(--line);box-shadow:none;padding:7px 13px;border-radius:999px;font-size:14px;background:#fff}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.muted:has(>.chip),div:has(>.chip[data-catf]){display:flex;align-items:center;gap:6px;overflow-x:auto;white-space:nowrap;scrollbar-width:none;margin:8px -14px 0!important;padding:2px 14px}
+.muted:has(>.chip)::-webkit-scrollbar,div:has(>.chip[data-catf])::-webkit-scrollbar{display:none}
+.muted:has(>.chip)>.chip,div>.chip[data-catf]{flex:none;margin:0}
+.muted:has(>.chip)>b{flex:none;color:var(--mut);font-weight:600}
+.seg{background:#e6ebe8;padding:4px;border-radius:16px;gap:4px;margin-top:12px}
+.seg button{background:none;border-radius:12px;color:#475569;min-height:50px;line-height:1.2}
+.seg button.on{background:#fff;color:var(--g2);box-shadow:0 1px 4px rgba(15,23,42,.14)}
+.hero{background:linear-gradient(135deg,#16a34a,#0f7a37);color:#fff;border:0;border-radius:22px;padding:18px;box-shadow:0 8px 22px rgba(22,163,74,.28)}
+.hero .tot{color:#fff;font-size:20px;font-weight:700;opacity:.95}
+.hero .tot2{color:#fff;font-size:34px;font-weight:800;letter-spacing:-1px;margin-top:2px}
+.hero .save{color:#bbf7d0}.hero .muted{color:#dcfce7}
+.banner{border:0;border-radius:18px}
+.tw{width:72px;height:72px;border-radius:16px;background:#f1f5f3}
+.li .tw,label .tw{width:48px;height:48px;border-radius:12px;font-size:24px}
+.gen{border:2px solid var(--g);margin-top:10px}
+.gl{margin-top:8px;border-top:1px solid var(--line);padding-top:4px}
+.gl .pl{display:flex;align-items:center;gap:8px;font-size:14px;margin:0;padding:7px 0;border-bottom:1px solid #f1f5f3}
+.gl .pl b{flex:none;min-width:62px}.gl .pl span:last-child{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;color:#475569;line-height:1.25;font-size:13px}
+.gl .pl .cb{flex:none;min-width:62px;text-align:center}
+.gl details summary{margin:0;padding:8px 0;color:var(--g2);font-weight:600;list-style:none}.gl details summary::-webkit-details-marker{display:none}
+.pr{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px 14px;margin-right:-4px}.pr::-webkit-scrollbar{display:none}
+.pr>span{flex:none;white-space:nowrap}
+.pr .best{font-size:19px;letter-spacing:-.3px;color:var(--g2)}.pr .best i{display:none}
+.cb{border-radius:7px;padding:2px 7px}
+.tag{background:#eef2f0;color:#475569;border-radius:7px;padding:2px 7px}
+.row.sh{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:6px}
+.card li{padding:10px 0;border-bottom:1px solid #f1f5f3}
+.empty{background:#fff;border:1px dashed #cbd5d1;border-radius:20px;margin-top:10px}
+.ghost{border:1.5px dashed #b6c2bc;border-radius:16px;min-height:48px;color:#334155;background:#fff}
+input[type=number],select{border:1px solid #d5ddd9;border-radius:10px;padding:7px 9px}
+#nav{background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(15,23,42,.05)}
+#nav button{font-size:11px;font-weight:600;gap:2px;padding:7px 0 6px;color:#64748b}
+#nav .ic{width:58px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;transition:background .2s}
+#nav .ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#nav button.on{color:var(--g2);font-weight:700}
+#nav button.on .ic{background:#dcfce7}
+#nav i{left:calc(50% + 10px);top:2px}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom));background:#0f172a;box-shadow:0 6px 18px rgba(15,23,42,.3)}
+@media (min-width:700px){main{padding-top:14px}}
+</style>
+</head>
+<body>
+<header><h1><img src="icon.svg" alt="">Piroćanko</h1><input id="q" type="search" placeholder="Pretraži: mleko, jaja, hleb…" autocomplete="off"></header>
+<div id="st">Učitavam cene…</div>
+<main id="app"></main>
+<nav id="nav">
+<button data-tab="cart"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.6a2 2 0 0 0 1.9-1.4L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></span>Korpa<i id="bd"></i></button>
+<button data-tab="mine"><span class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2.7 5.9 6.3.7-4.7 4.3 1.3 6.3L12 17.1 6.4 20.2l1.3-6.3L3 9.6l6.3-.7z"/></svg></span>Moje</button>
+<button data-tab="prices"><span class="ic"><svg viewBox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8"/><path d="M15 17h6v-6"/></svg></span>Cene</button>
+<button data-tab="more"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="17" r="2"/></svg></span>Više</button>
+</nav>
+<div id="toast"></div>
+<script>
+const BASE = 'data/';   // pravi ih pipeline/update.mjs
+// svaki format je zasebna radnja (jedna cena-lista po radnji); isključene radnje se i ne učitavaju
+const FILES = Object.fromEntries('maxi megamaxi shopandgo profi maxionline idea mercator roda lidl vero dm lilly univers univerm univerl metro'.split(' ').map(c => [c, c]));
+const NAMES = {maxi:'Maxi', megamaxi:'Mega Maxi', shopandgo:'Shop&Go', profi:'Profi', maxionline:'Maxi Online', idea:'Idea', mercator:'Mercator', roda:'Roda', lidl:'Lidl', vero:'Vero', dm:'dm', lilly:'Lilly', univers:'Univerexport S', univerm:'Univerexport M', univerl:'Univerexport L', metro:'Metro'};
+const DEF_OFF = ['shopandgo', 'profi', 'maxionline', 'metro'];   // manje uobičajeni formati, uključuju se u Više
+const CATS = {1:'Mlečni proizvodi i jaja',2:'Pića, kafa, čaj',3:'Voće i povrće',4:'Prerađeno voće i povrće',5:'Hleb i peciva',6:'Mahunarke',7:'Smrznuto',8:'Meso',9:'Riba',10:'Slane grickalice',11:'Slatkiši i cerealije',12:'Šećer i med',13:'Brašno i pečenje',14:'Testenine',15:'Ulja i masti',16:'Sirće',17:'Pirinač i žitarice',18:'Supe, začini, prilozi',19:'Kućna hemija',20:'Papir i galanterija',21:'Higijena i kozmetika',22:'Hrana za bebe',23:'Pelene',24:'Alkohol',25:'Ljubimci'};
+const MODES = [['one','Minimalno cimanje','sve u 1 radnji',1],['bal','Balansirano','do 3 radnje',3],['opt','Optimalna ušteda','gde je šta najjeftinije',99]];
+
+let ready = false, price = {}, chainList = [], hist = null, today = '';   // price[chain] = Map(barcode -> [redovna, akcija, krajAkcije])
+const ls = (k, d) => JSON.parse(localStorage[k] || d);
+let cart = ls('cart', '[]');          // [{k,n,q}]
+let freq = ls('freq', '{}');          // k -> {n,c}
+let fav = ls('fav', '{}');
+let lists = ls('lists', '{}');       // ime -> [{k,n,q}] sačuvane liste
+let chk = ls('chk', '{}');            // k -> true (kvačica u radnji)
+let pen = +(localStorage.pen ?? 100);  // RSD: dodatna radnja se isplati tek od ove uštede
+let lastPlan = null;
+let pref = ls('pref', '{}');          // upit -> kategorija koju si prošli put izabrala
+let tab = localStorage.tab || 'cart';
+let catSel = null, words = null, imp = null, fac = {p:null, b:[], m:[], s:[], t:[]};   // imp = {text, rows}            // k -> n
+let off = ls('off', '[]');            // isključeni lanci
+if (localStorage.v3 !== '1') { off = [...new Set([...off, ...DEF_OFF])]; localStorage.v3 = '1'; localStorage.off = JSON.stringify(off); }   // jednokratno: nove radnje, retki formati isključeni
+let useSale = localStorage.useSale !== '0';
+let mode = localStorage.mode || 'bal', fOpen = false, query = '';
+const $ = s => document.querySelector(s);
+const save = () => { for (const [k,v] of Object.entries({cart,freq,fav,off,chk,pref,lists})) localStorage[k] = JSON.stringify(v); localStorage.mode = mode; localStorage.pen = pen; localStorage.useSale = useSale ? '1' : '0'; };
+const rsd = p => (p/100).toLocaleString('sr-RS',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtD = s => s.slice(8,10) + '.' + s.slice(5,7) + '.';
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'dj').replace(/dž/g,'dz');
+const enabled = () => Object.keys(FILES).filter(c => !off.includes(c));
+
+const getJ = u => fetch(BASE+u).then(r => { if(!r.ok) throw Error(u+' '+r.status); return r.json(); });
+async function loadChain(c) {
+  const f = await getJ(FILES[c] + '.json'), m = new Map();
+  for (const [bc,name,brand,cat,,p,sale,ends] of f.rows) m.set(bc, [p, sale, ends, name, brand, cat]);
+  price[c] = m; dates[c] = f.date;
+  hist = null; prods = null; _ci = null; words = null; gpc.clear();   // istorija i katalog zavise od učitanih radnji
+}
+const dates = {};
+async function load() {
+  today = new Date().toLocaleDateString('sv');   // YYYY-MM-DD lokalno
+  await Promise.all(enabled().map(loadChain));
+  ready = true;
+  checkChanges();
+  $('#st').textContent = 'Cene od ' + Object.values(dates).sort()[0].split('-').reverse().join('.') + ' · ' + enabled().map(c=>NAMES[c]).join(', ');
+  render();
+}
+
+// ---- proizvodi (po barkodu): brend, pakovanje, masnoća ----
+const normT = s => norm(s).replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\.(\d)/g,'$1\u0001$2').replace(/[.\/,()+-]/g,' ').replace(/\u0001/g,'.').replace(/\s+/g,' ').trim();
+// oznake iz naziva: g='v' vrsta (ILI), g='o' osobina (I). ponytail: ručni rečnik, proširiti kad nešto fali
+const TAGS = [
+  ['mlevena','Mlevena',/\bmlev/,'v'], ['turska','Turska (džezva)',/dzezv|turska/,'v'], ['zrno','U zrnu',/\bzrn/,'v'],
+  ['instant','Instant',/\b(instant|inst)\b/,'v'], ['mix','3u1 / 2u1',/\b[23] ?(u|in) ?1\b/,'v'], ['espreso','Espreso',/espres|ristret|lungo/,'v'],
+  ['kapsule','Kapsule',/\bkaps|\bdg\b|dolce gusto|nespresso|\bcaps\b|\bpcs\b|\bpsc\b|\bpods?\b/,'v'], ['kapucino','Kapućino / latte',/cappuccino|kapucino|latte|macchiato/,'v'], ['filter','Za filter',/filter/,'v'],
+  ['uht','Dugotrajno (UHT)',/\buht\b|steriliz|trajno|dugotr|dugot\b/,'v'], ['sveze','Sveže / pasterizovano',/\bsvez[eaiou]\b|pasteriz/,'v'], ['coko','Čokoladno',/cokolad|kakao|choco|\bcoko\b/,'v'],
+  ['pilece','Pileće',/\bpilec|\bpile\b|piletin/,'v'], ['svinj','Svinjsko',/svinj/,'v'], ['junece','Juneće',/\bjunec|\btelec|\bjuneti/,'v'], ['curece','Ćureće',/\bcurec|\bcuret/,'v'],
+  ['beslak','Bez laktoze',/\bbez lak|lactose free|\blf\b/,'o'], ['besglut','Bez glutena',/bez glut|gluten free/,'o'], ['bio','Bio / organsko',/\bbio\b|organ|\beco\b/,'o'],
+  ['integr','Integralno',/integral|celozrn/,'o'], ['light','Light / bez šećera',/light|bez sec|\bzero\b|dijet/,'o'], ['decaf','Bez kofeina',/decaf|bez kofein/,'o'],
+  // kućna hemija: oblik (v) i namena (n)
+  ['prasak','Prašak',/\bprasak|\bprah\b|powder/,'v'], ['tecni','Tečni / gel',/\btec\b|\btecni|\bgel\b|liquid/,'v'], ['tablete','Tablete',/\btablet/,'v'],
+  ['zaves','Za veš',/\bves[aeiu]?\b|\d ?wl\b|\bpr ves|\bcolor\b|\bariel\b|\bpersil\b|\bfaks\b|\bperwoll\b|\bvanish\b/,'n'],
+  ['zasud','Za sudove',/\bsud|posud|dishwash|\bfairy\b|\bfinish\b|\bsomat\b|\bcalgonit\b/,'n'],
+  ['omek','Omekšivač',/\bomek|softener|\bsilan\b|\blenor\b|\bcoccolino\b|\bduel\b/,'n'],
+  ['wc','WC',/\bwc\b|toalet/,'n'], ['flek','Odstranjivač fleka',/\bflek|\bvanish\b|\bstain/,'n']];
+const TAGN = Object.fromEntries(TAGS.map(t => [t[0], t[1]]));
+let prods = null;
+const gpc = new Map();
+function parsePack(nt) {   // "1l" -> {k:'1000v'}; v=zapremina(ml), m=masa(g), k=komadi
+  let m = null; for (const x of nt.matchAll(/(?<![\d./])(\d+(?:\.\d+)?)\s*(kg|gr|g|ml|dl|cl|l|kom)(?![a-z])/g)) m = x;
+  if (!m) { const e = nt.match(/(?<![\d.])(\d+)\s*\/\s*1(?!\d)/); return e ? e[1] + 'k' : null; }
+  const a = +m[1], u = m[2], r = {kg:[1000,'m'], gr:[1,'m'], g:[1,'m'], ml:[1,'v'], dl:[100,'v'], cl:[10,'v'], l:[1000,'v'], kom:[1,'k']}[u];
+  return Math.round(a * r[0]) + r[1];
+}
+const packLabel = k => { if (!k) return ''; const a = parseFloat(k), t = k.slice(-1), f = n => String(+(n).toFixed(2)).replace('.', ',');
+  return t === 'k' ? a + ' kom' : t === 'v' ? (a >= 1000 ? f(a/1000) + ' l' : a + ' ml') : (a >= 1000 ? f(a/1000) + ' kg' : a + ' g'); };
+function getProds() {
+  if (prods) return prods;
+  const seen = new Map();
+  for (const c in price) for (const [bc, e] of price[c]) {
+    if (seen.has(bc)) continue;
+    const [,,,name,brand,cat] = e, nt = normT(name), np = norm(name).replace(/(\d),(\d)/g,'$1.$2'), br = /RM NIJE|NEMA|^brend$/i.test(brand||'') ? '' : (brand || '');
+    const pct = (nt.match(/(\d+(?:\.\d+)?)\s*%/) || [])[1] || '';
+    seen.set(bc, {bc, name, brand: br, bk: normT(br).replace(/[|~@=]/g,''), brandN: normT(br), cat: +cat, pk: parsePack(np), pct, tg: TAGS.filter(t => t[2].test(nt)).map(t => t[0]), sz: nt.includes('jaja') ? ((nt.match(/(?:^| )(xl|l|m|s)(?= |$)/) || [])[1] || '').toUpperCase() : '', nw: ' ' + nt});
+  }
+  return prods = [...seen.values()];
+}
+// reči koje se ne traže ("deterdžent za veš") i skraćenice iz naziva ("DET GEL", "Deterdz.", "Omek.")
+const STOP = new Set(['za', 'sa', 'od', 'i', 'u', 'na']);
+const SYN = {deterdzent:['deterdz', 'deterg', 'det '], tecni:['tec '], prasak:['prah '], omeksivac:['omek'], kapsule:['kaps', 'pods']};
+const sig = toks => { const f = toks.filter(t => !STOP.has(t)); return f.length ? f : toks; };
+const TAGTOK = {ves:'zaves', sud:'zasud', sudove:'zasud', sudova:'zasud', posudje:'zasud', omeksivac:'omek'};   // reč iz upita važi i kad je namena prepoznata po marki ili skraćenici
+const hit = (p, t) => t === 'ves' ? p.tg.includes('zaves') : p.nw.includes(' ' + t) || (SYN[t] || []).some(s => (p.nw + ' ').includes(' ' + s)) || p.tg.includes(TAGTOK[t]);
+const searchProducts = toks => getProds().filter(p => sig(toks).every(t => hit(p, t) || p.brandN.includes(t)));
+const startsName = (p, toks) => sig(toks).every(t => hit(p, t));
+function topKey(arr) { const c = {}; arr.forEach(x => { if (x) c[x] = (c[x]||0)+1; }); const b = Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; return b && b[0]; }
+const domPack = list => topKey(list.map(p => p.pk));
+function tagFilter(list, f) {   // vrsta i namena: bilo koja od izabranih unutar grupe; osobine: sve izabrane
+  const by = g => f.t.filter(k => TAGS.find(t => t[0] === k)[3] === g);
+  let r = list;
+  for (const g of ['v', 'n']) { const s = by(g); if (s.length) r = r.filter(x => s.some(k => x.tg.includes(k))); }
+  const to = by('o'); if (to.length) r = r.filter(x => to.every(k => x.tg.includes(k)));
+  return r;
+}
+function facFilter(list, f) {
+  let r = tagFilter(list, f);                  // podrazumevano pakovanje se bira tek među proizvodima izabrane vrste/namene
+  const p = f.p || domPack(r);
+  if (p && p !== 'any') r = r.filter(x => x.pk === p);
+  if (f.b.length) r = r.filter(x => f.b.includes(x.bk));
+  if (f.m.length) r = r.filter(x => f.m.includes(x.pct));
+  if (f.s.length) r = r.filter(x => f.s.includes(x.sz));
+  return r;
+}
+const genKey = (qn, cat, f) => '*' + qn + '@' + cat + (f.p ? '~p=' + f.p : '') + (f.b.length ? '~b=' + f.b.join('|') : '') + (f.m.length ? '~m=' + f.m.join('|') : '') + (f.s.length ? '~s=' + f.s.join('|') : '') + (f.t.length ? '~t=' + f.t.join('|') : '');
+// '*mleko@1~p=1000v~b=dukat|moja kravica~m=2.8' = bilo koja marka sa izabranim filterima (default: najčešće pakovanje)
+function genProducts(k) {
+  if (gpc.has(k)) return gpc.get(k);
+  const parts = k.slice(1).split('~'), [tq, wc] = parts[0].split('@'), f = {p:null, b:[], m:[], s:[], t:[]};
+  parts.slice(1).forEach(s => { const i = s.indexOf('='), a = s.slice(0,i), v = s.slice(i+1); if (a === 'p') f.p = v; else if (a === 'b') f.b = v.split('|'); else if (a === 'm') f.m = v.split('|'); else if (a === 's') f.s = v.split('|'); else if (a === 't') f.t = v.split('|'); });
+  let c = searchProducts(tq.split(' ').filter(Boolean)); const cat = wc || topKey(c.map(p => p.cat)); c = c.filter(p => p.cat == cat);
+  let r = facFilter(c, f); if (!(f.p || f.b.length || f.m.length || f.s.length || f.t.length) && r.length < 2) r = [];
+  gpc.set(k, r); return r;
+}
+// barkodovi za bilo koji tip ključa: 'p:<barkod>' = konkretan proizvod, '*…' = bilo koja marka, ostalo = stara opšta stavka
+function bcs(k) {
+  if (k.startsWith('p:')) return [k.slice(2)];
+  if (k[0] === '*') return genProducts(k).map(p => p.bc);
+  return [];   // stari opšti ključevi (iz prethodnog izvora) više ne postoje
+}
+const members = k => bcs(k).flatMap(bc => Object.keys(FILES).filter(c => price[c]?.has(bc)).map(c => [c, bc]));
+const effPrice = (c, bc) => { const [reg, sale, ends] = price[c].get(bc), on = useSale && sale != null && (!ends || ends >= today); return on ? sale : reg; };
+const prodPrices = bc => Object.fromEntries(enabled().filter(c => price[c]?.has(bc)).map(c => [c, effPrice(c, bc)]));
+
+// vizuelne oznake: ikona kategorije (emoji) ispod slike, znak radnje u boji
+const CAT_ICO = {1:'🥛',2:'☕',3:'🥕',4:'🥫',5:'🥖',6:'🫘',7:'🧊',8:'🥩',9:'🐟',10:'🥨',11:'🍫',12:'🍯',13:'🌾',14:'🍝',15:'🫒',16:'🍶',17:'🍚',18:'🧂',19:'🧽',20:'🧻',21:'🧴',22:'🍼',23:'👶',24:'🍷',25:'🐾'};
+// slike: prvo Cenogram (po barkodu, samo za lično testiranje, ne za javno izdanje), pa Open Food Facts kao rezerva
+const CG = bc => `https://slike.cenogram.rs/${bc}_001-200.webp`;
+const USE_CG = false;   // isključeno: Cenogram blokira učitavanje slika sa tuđih stranica (vidi razgovor)
+let cgBad = ls('cgbad', '{}'), imgT;
+const imgFail = im => { const bc = im.dataset.img; im.removeAttribute('src'); if (imgs[bc]) return; cgBad[bc] = 1; localStorage.cgbad = JSON.stringify(cgBad); clearTimeout(imgT); imgT = setTimeout(loadThumbs, 300); };
+const thumb = (bc, cat) => `<span class="tw">${CAT_ICO[cat] || '🛒'}<img data-img="${bc}" alt="" onload="this.parentNode.style.background='#fff';this.parentNode.style.fontSize='0'" onerror="imgFail(this)" ${imgs[bc] ? `src="${imgs[bc]}"` : USE_CG && !cgBad[bc] && !/^0000/.test(bc) ? `src="${CG(bc)}"` : ''}></span>`;
+const catOfBc = bc => { for (const c in price) { const e = price[c].get(bc); if (e) return +e[5]; } return 0; };
+const keyThumb = k => { let f; for (const [c, bc] of members(k)) { const e = price[c]?.get(bc); if (!e) continue; f ||= [bc, +e[5]]; if (imgs[bc]) return thumb(bc, +e[5]); } return f ? thumb(...f) : '<span class="tw">🛒</span>'; };
+const SHORT = {maxi:'Mx', megamaxi:'MM', shopandgo:'S&G', profi:'Pr', maxionline:'MO', idea:'Id', mercator:'Me', roda:'Ro', lidl:'Li', vero:'Ve', dm:'dm', lilly:'Ly', univers:'US', univerm:'UM', univerl:'UL', metro:'Mt'};
+// logo: ako postoji fajl logos/<radnja>.png (npr. logos/maxi.png), prikazuje se preko slova
+const noLogo = new Set();
+const chainIco = c => `<span class="lg" style="background:${COLORS[c]}">${SHORT[c] || c[0]}${noLogo.has(c) ? '' : `<img src="logos/${c}.png" alt="" onerror="noLogo.add('${c}');this.remove()">`}</span>`;
+const badge = c =>`<span class="cb" style="background:${COLORS[c]}">${NAMES[c]}</span>`;
+const priceRow = e => `<div class="pr">${e.map(([c,v],i) => i ? `<span>${badge(c)} ${rsd(v)}</span>` : `<span class="best">${badge(c)} ${rsd(v)} <i>najjeftinije</i></span>`).join('')}</div>`;
+
+// slike: Open Food Facts po barkodu, učitavaju se tek kad se prikažu i pamte (ponytail: pokriva deo proizvoda)
+let imgs = ls('imgs', '{}'); const imgPending = new Set();
+async function loadThumbs() {
+  const todo = [...document.querySelectorAll('img[data-img]')].filter(im => !im.getAttribute('src') && !(im.dataset.img in imgs) && !imgPending.has(im.dataset.img) && !/^0000/.test(im.dataset.img)).slice(0, 12);
+  todo.forEach(im => imgPending.add(im.dataset.img));
+  let i = 0;
+  const worker = async () => { while (i < todo.length) { const im = todo[i++], bc = im.dataset.img;
+    try { const j = await (await fetch(`https://world.openfoodfacts.org/api/v2/product/${bc}?fields=image_front_small_url`)).json(); imgs[bc] = j.product?.image_front_small_url || ''; } catch { imgPending.delete(bc); continue; }
+    imgPending.delete(bc); if (imgs[bc] && im.isConnected) im.src = imgs[bc]; } };
+  await Promise.all([worker(), worker(), worker()]);
+  localStorage.imgs = JSON.stringify(imgs);
+}
+
+// po lancu: najjeftiniji konkretan proizvod {p: cena, reg: redovna istog proizvoda, ends: kraj akcije|null}
+function itemDetail(k) {
+  const out = {}, base = {};   // base[c] = najjeftinija REDOVNA cena u grupi; akcija važi samo ako je cena ispod nje
+  for (const [c, bc] of members(k)) {
+    const e = price[c]?.get(bc); if (!e || off.includes(c)) continue;
+    const [reg, sale, ends, name, brand] = e; base[c] = Math.min(base[c] ?? reg, reg); const on = useSale && sale != null && (!ends || ends >= today), p = on ? sale : reg;
+    if (!out[c] || p < out[c].p) out[c] = {p, reg, ends: on ? ends : null, name, brand, bc};
+  }
+  for (const c in out) out[c].base = base[c];
+  return out;
+}
+const itemPrices = k => Object.fromEntries(Object.entries(itemDetail(k)).map(([c,d]) => [c, d.p]));
+
+// cena u prošlosti iz istorije (feed čuva ~2 meseca promena); bez zapisa = cena se nije menjala
+function itemAt(k, D) {
+  const out = {};
+  for (const [c, bc] of members(k)) {
+    const h = hist[c]; if (!h || off.includes(c)) continue;
+    const obs = h.products[bc], e = price[c]?.get(bc); let p;
+    if (!obs) { if (!e) continue; p = e[0]; }
+    else {
+      const o = [...obs].reverse().find(x => x[0] <= D) || obs[0];
+      p = useSale && o[2] != null && (!o[3] || o[3] <= D) && (!o[4] || o[4] >= D) ? o[2] : o[1];
+    }
+    if (out[c] == null || p < out[c]) out[c] = p;
+  }
+  return out;
+}
+async function loadHist() {
+  const st = {};
+  await Promise.all(enabled().map(async c => { const f = FILES[c]; try { st[c] = await (await fetch(BASE+'history/'+f+'.json')).json(); } catch {} }));
+  hist = st; render();
+}
+
+function subsets(arr, max) {
+  const res = [];
+  (function go(i, cur) { if (cur.length) res.push(cur); if (cur.length === max) return; for (let j=i;j<arr.length;j++) go(j+1,[...cur,arr[j]]); })(0, []);
+  return res;
+}
+
+// vrati {stores:{chain:[{n,q,p}]}, total, missing:[names]}
+function plan(max, pen = 0) {   // pen u paras: kazna po svakoj radnji preko prve
+  const chains = enabled(), D = cart.map(c => itemDetail(c.k)), P = D.map(d => Object.fromEntries(Object.entries(d).map(([c,x]) => [c, x.p])));
+  let best = null;
+  for (const s of (pen === 0 && max >= chains.length ? [chains] : subsets(chains, Math.min(max, 5)))) {   // ponytail: do 5 radnji, inače 2^n kombinacija
+    let total = 0, miss = 0; const a = {}, ms = [];
+    cart.forEach((c,i) => {
+      let b = null; for (const ch of s) if (P[i][ch] != null && (b == null || P[i][ch] < P[i][b])) b = ch;
+      if (b == null) { miss++; ms.push(c.n); return; }
+      (a[b] ??= []).push({k:c.k, n:c.n, q:c.q, p:P[i][b], d:D[i][b]}); total += P[i][b]*c.q;
+    });
+    const used = Object.keys(a).length;
+    const sc = [miss, total + pen * Math.max(0, used - 1), used];
+    // manje nedostajućih, pa jeftinije, pa manje radnji
+    if (!best || miss < best.sc[0] || (miss === best.sc[0] && (sc[1] < best.sc[1] || (sc[1] === best.sc[1] && used < best.sc[2])))) best = {stores:a,total,missing:ms,sc};
+  }
+  return best || {stores:{}, total:0, missing:cart.map(c=>c.n), sc:[cart.length,0,0]};
+}
+
+const prodTxt = d => d.name + (d.brand && !/RM NIJE|NEMA|^brend$/i.test(d.brand) && !norm(d.name).includes(norm(d.brand)) ? ' · ' + d.brand : '');
+const star = (k, n) => `<button data-fav="${esc(k)}" data-n="${esc(n)}" title="Omiljeno">${fav[k] ? '★' : '☆'}</button>`;
+const addBtn = (k, n, c = '') => `<button class="p" data-add="${esc(k)}" data-n="${esc(n)}" data-cat="${c}">+</button>`;
+
+const COLORS = {opt:'#111827', maxi:'#dc2626', megamaxi:'#7f1d1d', shopandgo:'#ea580c', profi:'#78716c', maxionline:'#f87171', idea:'#2563eb', mercator:'#0891b2', roda:'#65a30d', lidl:'#ca8a04', vero:'#16a34a', dm:'#9333ea', lilly:'#db2777', univers:'#0d9488', univerm:'#0f766e', univerl:'#115e59', metro:'#1d4ed8'};
+const lab = c => c === 'opt' ? 'Najjeftinije po stavci' : NAMES[c];
+const CH = {W:320, H:150, L:40, R:42, T:10, B:22};
+let charts = {}, chartId = 0;
+const chartDates = () => Array.from({length: 21}, (_, i) => new Date(Date.now() - (20 - i) * 3 * 864e5).toLocaleDateString('sv'));   // ~60 dana, korak 3 dana
+// stepped grafik: osa, mreža, oznake na kraju linija, dodir/prelazak prikazuje cene za datum
+function lineChart(dates, series) {
+  const id = 'c' + (++chartId); charts[id] = {dates, series};
+  const {W,H,L,R,T,B} = CH, n = dates.length, all = Object.values(series).flat().filter(v => v != null);
+  let mn = Math.min(...all), mx = Math.max(...all);
+  if (mn === mx) { mn *= .95; mx *= 1.05; } else { const p = (mx - mn) * .12; mn -= p; mx += p; }
+  const x = i => L + i * (W-L-R) / (n-1), y = v => T + (mx - v) * (H-T-B) / (mx - mn);
+  let g = '';
+  for (let t = 0; t <= 3; t++) { const v = mn + (mx-mn) * t / 3, yy = y(v); g += `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#e5e7eb"/><text x="${L-4}" y="${yy+3}" font-size="9" fill="#9ca3af" text-anchor="end">${Math.round(v/100)}</text>`; }
+  [0, Math.floor((n-1)/2), n-1].forEach(i => g += `<text x="${x(i)}" y="${H-6}" font-size="9" fill="#9ca3af" text-anchor="${i===0?'start':i===n-1?'end':'middle'}">${i===n-1?'danas':fmtD(dates[i])}</text>`);
+  let paths = '', ends = [];
+  for (const [c, ser] of Object.entries(series)) {
+    let d = '', prev = null, last = null;
+    ser.forEach((v, i) => { if (v == null) { prev = null; return; } d += prev == null ? `M${x(i)} ${y(v)}` : `H${x(i)}V${y(v)}`; prev = v; last = [i, v]; });
+    paths += `<path d="${d}" fill="none" stroke="${COLORS[c]}" stroke-width="${c==='opt'?3:2}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (last) { paths += `<circle cx="${x(last[0])}" cy="${y(last[1])}" r="3" fill="${COLORS[c]}"/>`; ends.push([c, y(last[1]), last[1]]); }
+  }
+  ends.sort((a,b) => a[1]-b[1]); ends.forEach((e,i) => { if (i && e[1] - ends[i-1][1] < 10) e[1] = ends[i-1][1] + 10; });   // da se oznake ne preklapaju
+  const labels = ends.map(([c, yy, v]) => `<text x="${W-R+5}" y="${yy+3}" font-size="10" font-weight="600" fill="${COLORS[c]}">${Math.round(v/100)}</text>`).join('');
+  return `<svg data-chart="${id}" viewBox="0 0 ${W} ${H}" style="width:100%;margin-top:6px;background:#fff;border:1px solid #eee;border-radius:8px">${g}${paths}${labels}<line class="gl" y1="${T}" y2="${H-B}" stroke="#6b7280" stroke-dasharray="3 3" visibility="hidden"/></svg>` +
+    `<div class="muted tt" style="min-height:18px">Dodirni grafik za cene po datumu</div>` +
+    `<div class="muted">` + Object.keys(series).map(c => `<span style="color:${COLORS[c]}">●</span> ${lab(c)}`).join(' &nbsp; ') + '</div>';
+}
+function chartHover(e) {
+  const sv = e.target.closest && e.target.closest('svg[data-chart]'); if (!sv) return;
+  const c = charts[sv.dataset.chart]; if (!c) return;
+  const {W,L,R} = CH, r = sv.getBoundingClientRect(), n = c.dates.length;
+  const i = Math.max(0, Math.min(n-1, Math.round(((e.clientX - r.left) / r.width * W - L) / (W-L-R) * (n-1)))), gx = L + i * (W-L-R) / (n-1);
+  const gl = sv.querySelector('.gl'); gl.setAttribute('x1', gx); gl.setAttribute('x2', gx); gl.setAttribute('visibility', 'visible');
+  sv.nextElementSibling.innerHTML = `<b>${i===n-1?'danas':fmtD(c.dates[i])}</b> ` + Object.entries(c.series).filter(([,s]) => s[i] != null).map(([k,s]) => `<span style="color:${COLORS[k]}">●</span> ${lab(k)} <b>${rsd(s[i])}</b>`).join(' · ');
+}
+document.addEventListener('pointermove', chartHover); document.addEventListener('pointerdown', chartHover);
+
+// ---- sve akcije (pregled) ----
+let dealsCat = null, dealsChain = null, dealsMin = 20, pricesView = localStorage.pv || 'mine';
+function allDealsHtml() {
+  const rows = [];
+  for (const c of enabled()) for (const [bc, [reg, sale, ends, name, brand, cat]] of price[c] || []) {
+    if (sale == null || sale >= reg || (ends && ends < today) || sale < reg * .3) continue;   // popust preko 70% je skoro uvek greška u cenovniku
+    rows.push({c, bc, reg, sale, ends, name, brand, cat: +cat, pct: 1 - sale / reg});
+  }
+  const cnt = {}; rows.filter(r => r.pct >= dealsMin / 100).forEach(r => cnt[r.cat] = (cnt[r.cat]||0) + 1);
+  const list = rows.filter(r => r.pct >= dealsMin / 100 && (!dealsCat || r.cat == dealsCat) && (!dealsChain || r.c === dealsChain))
+    .sort((a,b) => b.pct - a.pct || (b.reg - b.sale) - (a.reg - a.sale));
+  const chip = (on, attr, v, t) => `<span class="chip ${on?'on':''}" ${attr}="${v}">${t}</span>`;
+  let h = '<div style="margin-top:6px"><b class="muted">Popust od:</b> ' + [10,20,30,50].map(m => chip(dealsMin === m, 'data-dm', m, m + '%')).join('') + '</div>';
+  h += '<div class="muted" style="margin-top:6px"><b>Radnja:</b> ' + chip(!dealsChain, 'data-dch', '', 'sve') + enabled().map(c => chip(dealsChain === c, 'data-dch', c, NAMES[c])).join('') + '</div>';
+  h += '<div class="muted" style="margin-top:6px"><b>Kategorija:</b> ' + chip(!dealsCat, 'data-dcat', '', 'sve') + Object.entries(cnt).sort((a,b) => ((b[0] <= 18 || b[0] == 22) - (a[0] <= 18 || a[0] == 22)) || b[1]-a[1]).slice(0, 10).map(([c,n]) => chip(dealsCat == c, 'data-dcat', c, `${CATS[c]||'Ostalo'} (${n})`)).join('') + '</div>';
+  h += `<h2>Najveći popusti (${list.length})</h2>` + (list.slice(0, 50).map(r => {
+    const nm = prodTxt({name: r.name, brand: /RM NIJE|NEMA|^brend$/i.test(r.brand||'') ? '' : r.brand});
+    return `<div class="card row pc">${thumb(r.bc, r.cat)}<div class="n"><b>${esc(r.name)}</b><div class="muted">${badge(r.c)} <b>${rsd(r.sale)}</b> <s>${rsd(r.reg)}</s> <span class="save">−${Math.round(r.pct*100)}%${r.ends ? ' do ' + fmtD(r.ends) : ''}</span></div></div>${star('p:'+r.bc, nm)}${addBtn('p:'+r.bc, nm, r.cat)}</div>`;
+  }).join('') || '<div class="card muted">Nema akcija za ovaj izbor.</div>');
+  return h;
+}
+// ---- šta se promenilo od prošlog dana ----
+let banner = null;
+function checkChanges() {
+  const cur = {}; Object.keys(fav).forEach(k => cur[k] = itemPrices(k));
+  const snap = ls('snap', 'null');
+  if (snap && snap.date !== today) {
+    const items = [];
+    for (const [k, n] of Object.entries(fav)) { const old = snap.p[k]; if (!old) continue;
+      for (const c of Object.keys(cur[k])) if (old[c] && Math.abs(cur[k][c] / old[c] - 1) >= .03) items.push({n, c, a: old[c], b: cur[k][c]}); }
+    banner = items.length ? {date: today, items} : null; localStorage.banner = JSON.stringify(banner);
+  } else banner = ls('banner', 'null');
+  if (banner && banner.date !== today) banner = null;
+  if (!snap || snap.date !== today) localStorage.snap = JSON.stringify({date: today, p: cur});
+}
+const bannerHtml = () => !banner ? '' : `<div class="card banner"><div class="row"><b>Od prošlog puta se promenilo</b><button class="x" data-bnx>✕</button></div>` +
+  banner.items.slice(0, 6).map(i => `<div class="pl"><span class="dot" style="background:${COLORS[i.c]}"></span> ${esc(i.n)} · ${NAMES[i.c]}: ${rsd(i.a)} → <b class="${i.b<i.a?'save':'warn'}">${rsd(i.b)}</b> ${i.b<i.a?'↓':'↑'} ${Math.abs(Math.round((i.b/i.a-1)*100))}%</div>`).join('') +
+  (banner.items.length > 6 ? `<div class="muted">i još ${banner.items.length - 6}…</div>` : '') + '</div>';
+
+// kartica "Cene": samo omiljeni proizvodi (☆): trenutne cene po radnji, akcija, promena za 30 dana i grafik 60 dana
+const empty = (ic, t, d) => `<div class="empty"><div class="big">${ic}</div><b>${t}</b><div class="muted">${d}</div></div>`;
+let histBusy = false;
+function pricesHtml() {
+  charts = {}; chartId = 0;
+  const tabs = `<div class="seg"><button data-pv="mine" class="${pricesView==='mine'?'on':''}">⭐ Moji proizvodi</button><button data-pv="all" class="${pricesView==='all'?'on':''}">🔥 Sve akcije</button></div>`;
+  if (pricesView === 'all') return tabs + allDealsHtml();
+  return tabs + minePricesHtml();
+}
+function minePricesHtml() {
+  const favs = Object.entries(fav);
+  if (!favs.length) return empty('⭐', 'Prati cene omiljenih proizvoda', 'Dodirni ☆ pored proizvoda (u pretrazi ili u korpi) i ovde ćeš videti gde je na akciji i kako mu se menja cena.');
+  if (!hist && !histBusy) { histBusy = true; loadHist().finally(() => histBusy = false); }
+  const D = new Date(Date.now() - 30*864e5).toLocaleDateString('sv'), dates = chartDates();
+  const cards = favs.map(([k, n]) => {
+    const det = itemDetail(k), now = itemPrices(k), then = hist ? itemAt(k, D) : {};
+    const chains = Object.keys(det).sort((a,b) => det[a].p - det[b].p), series = {}, avg = {};
+    if (hist) for (const c of chains) { const v = dates.slice(0, -1).map(d => itemAt(k, d)[c]).filter(x => x != null); if (v.length >= 6) avg[c] = v.reduce((a,b) => a + b, 0) / v.length; }
+    const sale = chains.filter(c => det[c].p < det[c].base || (avg[c] && now[c] / avg[c] <= .92)).length;
+    const lines = chains.map(c => {
+      const d = det[c], ch = then[c] ? now[c] / then[c] - 1 : 0;
+      return `<div class="pl">${badge(c)} <b>${rsd(d.p)}</b>` +
+        (d.p < d.base ? ` <span class="save">akcija −${Math.round(100 - 100*d.p/d.base)}%${d.ends ? ' do ' + fmtD(d.ends) : ''}</span>` : '') +
+        (Math.abs(ch) >= .05 ? ` <span class="${ch<0?'save':'warn'}">${ch<0?'↓':'↑'} ${Math.abs(Math.round(ch*100))}% za 30 dana</span>` : '') +
+        (avg[c] && now[c] / avg[c] <= .92 ? ` <span class="good">👍 dobra cena: ${Math.round(100 - 100*now[c]/avg[c])}% ispod proseka</span>` : avg[c] && now[c] / avg[c] >= 1.08 ? ` <span class="warn">${Math.round(100*now[c]/avg[c] - 100)}% iznad proseka</span>` : '') + '</div>';
+    }).join('') || '<div class="muted">Nema u odabranim radnjama.</div>';
+    if (hist) for (const c of chains) {
+      const ser = dates.map((d, i) => i === dates.length - 1 ? now[c] : itemAt(k, d)[c] ?? null);
+      if (new Set(ser.filter(v => v != null)).size > 1) series[c] = ser;      // crtaj samo lance gde se cena menjala
+    }
+    const chart = !hist ? '<div class="muted">Učitavam istoriju cena…</div>' : Object.keys(series).length ? lineChart(dates, series) : '<div class="muted">Cena se nije menjala u poslednjih 60 dana.</div>';
+    return {sale, html: `<div class="card"><div class="row" style="gap:10px">${keyThumb(k)}<b style="flex:1">${esc(n)}</b>${star(k, n)}</div>${lines}${chart}</div>`};
+  }).sort((a, b) => b.sale - a.sale);
+  const on = cards.filter(c => c.sale).length;
+  return `<div class="card hero"><div class="tot2">${on} od ${cards.length} praćenih je povoljno</div><div class="muted">Prvo su proizvodi na akciji ili sa dobrom cenom (👍 = bar 8% ispod proseka u 60 dana).</div></div>` + cards.map(c => c.html).join('');
+}
+
+// ---- Nalepi listu / recept ----
+// ponytail: pravila, ne AI; količine iz recepta se ignorišu (1 pakovanje), korisnik proverava na ekranu
+const UNITS = new Set('g gr kg dag mg ml l dl cl kom komad komada kasika kasike kasicica kasicice supena supene cajna cajne solja solje casa case prstohvat glavica glavice cen cena cena rezanj rezanja pakovanje pakovanja kesica kesice tegla tegle konzerva konzerve vezica vezice list listova stabljika kriska kriske parce parceta'.split(' '));
+const FILL = new Set('po ukusu malo oko otprilike sitno seckan seckana seckani seckano iseckan iseckana iseckano naribana naribani naribano svez sveza sveze svezi prosejano prosejanog prosejana opciono nekoliko jedan jedna jedno dva dve tri cetiri pet za od sa i ili ako zelite dodatak posipanje serviranje ukras'.split(' '));
+const IRREG = {soli:'so', sol:'so', soju:'so', ulja:'ulje', ulju:'ulje', mesa:'meso', mesu:'meso'};
+const stem = w => IRREG[w] || (w.length >= 6 ? w.slice(0,-2) : w.length >= 4 ? w.slice(0,-1) : w);   // padeži: brašna -> bras ~ brašno
+function cleanLine(raw) {
+  if (/:\s*$/.test(raw.trim())) return '';                       // naslov ("Sastojci:")
+  const t = norm(raw).replace(/\(.*?\)/g, ' ').replace(/^[\s\-•*·]+/, '').replace(/\d+([.,\/-]\d+)*/g, ' ').replace(/[^a-z\s,]/g, ' ');
+  for (const seg of t.split(',')) {                              // "brašno, prosejano" -> samo prvi deo sa rečima
+    const w = seg.split(/\s+/).filter(x => x.length > 1 && !UNITS.has(x) && !FILL.has(x));
+    if (w.length) return w.length > 6 ? '' : w.join(' ');        // predugačko = uputstvo, ne sastojak
+  }
+  return '';
+}
+function importOptions(q) {   // nema "bilo koja marka" za celu frazu ("crni luk" -> keks)? probaj samo imenicu
+  const o = importOpts(q), ws = q.split(' ').filter(Boolean);
+  if (o.some(x => x.k[0] === '*') || ws.length < 2) return o;
+  for (const w of [ws[ws.length-1]]) { const o2 = importOpts(w);   // samo imenica (poslednja reč)
+    if (o2.some(x => x.k[0] === '*')) return [...o2, ...o.filter(x => x.k[0] !== '*')]; }   // ostavi i konkretne za celu frazu
+  return o;
+}
+// stavke kataloga: [ključ, naziv, kategorija, , , , , broj radnji koje ga imaju]
+let _ci = null; const catItems = () => _ci ??= getProds().map(p => ['p:' + p.bc, p.name, p.cat, 0, 0, 0, 0, Object.keys(price).filter(c => price[c].has(p.bc)).length]);
+function importOpts(q) {
+  const toks = q.split(' ').filter(Boolean).map(stem); if (!toks.length) return [];
+  const find = ts => catItems().filter(it => { const n = ' ' + norm(it[1]) + ' '; return ts.every(t => n.includes(' ' + t + (t.length <= 2 ? ' ' : ''))); });   // 'so' samo cela reč, ne 'sok'
+  const food = it => it[2] <= 18 || it[2] == 22;                 // u receptu je hrana, ne kozmetika
+  let ts = toks, hits = find(ts);
+  if (!hits.some(food)) for (const t of [...toks].reverse().sort((a,b) => b.length - a.length)) { const h = find([t]);   // imenica je obično na kraju ("crni luk")
+    if (h.some(food) || (!hits.length && h.length)) { ts = [t]; hits = h; if (h.some(food)) break; } }
+  if (!hits.length) return [];
+  const cnt = {}, st = {}; hits.forEach(it => { cnt[it[2]] = (cnt[it[2]]||0) + 1; if (norm(it[1]).startsWith(ts[0])) st[it[2]] = (st[it[2]]||0) + 1; });
+  const pf = pref[ts.join(' ')], isF = c => c <= 18 || c == 22;
+  const cats = Object.keys(cnt).sort((a,b) => (pf==b)-(pf==a) || isF(b)-isF(a) || (st[b]||0)-(st[a]||0) || cnt[b]-cnt[a]).slice(0,4), opts = [];
+  // lep naziv iz kataloga ("Brašno" umesto "brasna")
+  const top = hits.filter(it => it[2] == cats[0]).sort((a,b) => b[7] - a[7]);
+  const wc = {}; top.slice(0,30).forEach(it => it[1].split(/\s+/).forEach(w => { if (ts.some(t => norm(w).startsWith(t))) wc[w.toLowerCase()] = (wc[w.toLowerCase()]||0)+1; }));
+  const word = Object.entries(wc).sort((a,b) => b[1]-a[1] || a[0].length-b[0].length)[0]?.[0] || q;
+  for (const c of cats) { const gk = '*' + ts.join(' ') + '@' + c, nm = `${word} — ${CATS[c]||'Ostalo'} (bilo koja marka)`; if (bcs(gk).length) opts.push({k:gk, n:nm, label:nm}); }
+  top.slice(0,2).forEach(it => opts.push({k:it[0], n:it[1], label:it[1]}));
+  return opts;
+}
+function parseImport(text) {
+  const parts = /\n/.test(text) ? text.split(/[\n;]+/) : text.split(/[,;]+/);   // jedna linija = zarezi razdvajaju stavke
+  return parts.map(r => r.trim()).filter(Boolean).map(raw => { const q = cleanLine(raw); return q ? mkRow(raw, q) : null; }).filter(Boolean);
+}
+const mkRow = (raw, q) => { const opts = importOptions(q); return {raw, q, opts, sel: opts.length ? 0 : -1}; };
+function importHtml() {
+  if (!imp.rows) return `<h2>Nalepi listu ili recept</h2><div class="card"><textarea id="imptxt" rows="10" style="width:100%;font:inherit" placeholder="Nalepi sastojke, po jedan u redu:&#10;200 g brašna&#10;2 jaja&#10;1 l mleka&#10;…ili listu: mleko, jaja, hleb">${esc(imp.text)}</textarea>
+    <div class="row" style="margin-top:8px"><button data-impx>Otkaži</button><button class="p" data-impgo>Pretvori u listu</button></div></div>`;
+  const n = imp.rows.filter(r => r.sel >= 0).length;
+  return `<h2>Proveri listu (${n} od ${imp.rows.length})</h2><div class="muted">Promeni reč ili izbor ako nije dobro pogođeno. Količine iz recepta se ne računaju: svaka stavka je jedno pakovanje.</div>` +
+    imp.rows.map((r,i) => `<div class="card"><div class="muted">${esc(r.raw)}</div><div class="row" style="margin-top:4px"><input data-iq="${i}" value="${esc(r.q)}" style="width:35%;padding:6px"> <select data-isel="${i}" style="flex:1;min-width:0;padding:6px">` +
+      (r.opts.length ? '' : '<option value="-1">nema rezultata, promeni reč</option>') +
+      r.opts.map((o,j) => `<option value="${j}" ${r.sel===j?'selected':''}>${esc(o.label)}</option>`).join('') +
+      (r.opts.length ? `<option value="-1" ${r.sel<0?'selected':''}>— preskoči —</option>` : '') + `</select></div></div>`).join('') +
+    `<div class="row" style="margin-top:8px"><button data-impback>← Nazad</button><button class="p" data-impadd>Dodaj u korpu (${n})</button></div>`;
+}
+
+function updateNav() {
+  document.querySelectorAll('#nav [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  const bd = $('#bd'); bd.textContent = cart.length; bd.style.display = cart.length ? 'block' : 'none';
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 1600); }
+function render() {
+  if (!ready) return;
+  updateNav();
+  const el = $('#app');
+  if (imp) { el.innerHTML = importHtml(); return; }
+  if (query.length >= 2) {                                   // rezultati pretrage (po proizvodu, sa filterima)
+    const toks = normT(query).split(' ').filter(Boolean), qn = toks.join(' ');
+    const all = searchProducts(toks), cnt = {}, cntN = {};
+    all.forEach(p => { cnt[p.cat] = (cnt[p.cat]||0)+1; if (startsName(p, toks)) cntN[p.cat] = (cntN[p.cat]||0)+1; });
+    const isF = c => c <= 18 || c == 22;   // hrana pre kozmetike, osim ako si prošli put izabrala drugo
+    const cats = Object.keys(cnt).sort((a,b) => (pref[qn]==b)-(pref[qn]==a) || isF(b)-isF(a) || (cntN[b]||0)-(cntN[a]||0) || cnt[b]-cnt[a]);
+    if (catSel && !cnt[catSel]) catSel = null;
+    const cat = catSel || cats[0];
+    // dopuna reči
+    if (!words) { words = new Map(); catItems().forEach(it => norm(it[1]).split(/[^a-z0-9]+/).forEach(w => { if (w.length > 2 && !/^\d/.test(w)) words.set(w, (words.get(w)||0)+1); })); }
+    const last = toks[toks.length-1], sug = last.length >= 2 && (words.get(last) || 0) < 3 ? [...words].filter(([w]) => w.startsWith(last) && w !== last).sort((a,b) => b[1]-a[1]).slice(0,5).map(x => x[0]) : [];
+    let h = sug.length ? '<div class="muted">Misliš na: ' + sug.map(w => `<span class="chip" data-sug="${w}">${w}</span>`).join('') + '</div>' : '';
+    if (!cat) { el.innerHTML = h + '<div class="card muted">Nema rezultata.</div>'; return; }
+    if (cats.length > 1) h += '<div style="margin-top:8px">' + cats.map(c => `<span class="chip ${cat==c?'on':''}" data-catf="${c}">${CATS[c]||'Ostalo'} (${cnt[c]})</span>`).join('') + '</div>';
+    const inCat = all.filter(p => p.cat == cat), dom = domPack(tagFilter(inCat, fac)), selP = fac.p || dom;
+    const byPack = facFilter(inCat, {p: fac.p, b: [], m: [], s: [], t: []});
+    const cntBy = (list, f) => { const c = {}; list.forEach(p => { const k = f(p); if (k) c[k] = (c[k]||0)+1; }); return Object.entries(c).sort((a,b) => b[1]-a[1]); };
+    const tagged = tagFilter(inCat, fac), ty = p => p.pk && p.pk.slice(-1), shownT = selP && selP !== 'any' ? selP.slice(-1) : topKey(tagged.map(ty));
+    // pakovanja se ne mešaju (l, kg, komadi): jedinicu određuje izabrana vrsta/namena, bez nje najčešća
+    const packs = cntBy(tagged.filter(p => ty(p) === shownT), p => p.pk).slice(0, 6).sort((a, b) => parseFloat(a[0]) - parseFloat(b[0])), brands = cntBy(byPack, p => p.bk).slice(0, 12), pcts = cntBy(byPack, p => p.pct).sort((a,b) => a[0]-b[0]);
+    const brandName = k => byPack.find(p => p.bk === k)?.brand || k, pctName = k => k.replace('.', ',') + '%';
+    const row = (lbl, chips) => chips.length > 1 ? `<div class="muted" style="margin-top:6px"><b>${lbl}:</b> ${chips.join('')}</div>` : '';
+    h += row('Pakovanje', packs.map(([k,n]) => `<span class="chip ${selP===k?'on':''}" data-fp="${k}">${packLabel(k)} (${n})</span>`));
+    h += row('Brend', brands.map(([k,n]) => `<span class="chip ${fac.b.includes(k)?'on':''}" data-fb="${esc(k)}">${esc(brandName(k))} (${n})</span>`));
+    const tgc = {}; inCat.forEach(p => p.tg.forEach(k => tgc[k] = (tgc[k]||0)+1));   // vrste/namene se broje u svim pakovanjima
+    const tagChips = g => TAGS.filter(t => t[3] === g && (tgc[t[0]] >= 2 || fac.t.includes(t[0])) && (tgc[t[0]] < inCat.length || fac.t.includes(t[0]))).map(t => `<span class="chip ${fac.t.includes(t[0])?'on':''}" data-ft="${t[0]}">${t[1]} (${tgc[t[0]]||0})</span>`);
+    const tv = tagChips('v'), unt = byPack.filter(p => !p.tg.some(k => TAGS.find(t => t[0] === k)[3] === 'v')).length;
+    h += row('Vrsta', tv); if (tv.length > 1 && unt) h += `<div class="muted">još ${unt} proizvoda nema oznaku vrste u nazivu, pa nestaju kad izabereš vrstu</div>`;
+    h += row('Namena', tagChips('n'));
+    h += row('Osobine', tagChips('o'));
+    const szs = cntBy(byPack, p => p.sz).sort((a,b) => ['S','M','L','XL'].indexOf(a[0]) - ['S','M','L','XL'].indexOf(b[0]));
+    h += row('Veličina jaja', szs.map(([k,n]) => `<span class="chip ${fac.s.includes(k)?'on':''}" data-fs="${k}">${k} (${n})</span>`));
+    h += row('Masnoća / %', pcts.length > 1 ? pcts.map(([k,n]) => `<span class="chip ${fac.m.includes(k)?'on':''}" data-fm="${esc(k)}">${pctName(k)} (${n})</span>`) : []);
+    const filtered = facFilter(inCat, fac), gk = genKey(qn, cat, fac), explicit = fac.p || fac.b.length || fac.m.length || fac.s.length || fac.t.length;
+    if (!explicit && tagChips('n').length > 1) h += '<div class="muted" style="margin-top:8px">Ovde su pomešani različiti proizvodi: izaberi namenu, vrstu ili pakovanje da bih uporedila isto sa istim.</div>';
+    else if (filtered.length >= (explicit ? 1 : 2)) {
+      const desc = [packLabel(selP === 'any' ? '' : selP), fac.m.map(pctName).join('/'), fac.s.length ? 'vel. ' + fac.s.join('/') : '', fac.t.map(k => TAGN[k]).join(' + '), fac.b.map(brandName).join(' / ') || 'bilo koja marka'].filter(Boolean).join(' · '), gn = `${query} · ${desc}`;
+      const ln = Object.entries(itemDetail(gk)).sort((a,b) => a[1].p - b[1].p).map(([c,d]) => `<div class="pl">${badge(c)}<b>${rsd(d.p)}</b><span>${esc(prodTxt(d))}</span></div>`);
+      const lines = ln.slice(0, 4).join('') + (ln.length > 4 ? `<details><summary>još ${ln.length - 4} radnji</summary>${ln.slice(4).join('')}</details>` : '');
+      h += `<div class="card gen"><div class="row pc"><span class="tw">${CAT_ICO[cat] || '🛒'}</span><div class="n"><b>${esc(query)} — ${esc(desc)}</b> <span class="tag">${esc(CATS[cat]||'Ostalo')}</span><div class="muted">najjeftinije od ${filtered.length} proizvoda, u svakoj radnji kupuješ:</div></div>${star(gk, gn)}${addBtn(gk, gn, cat)}</div><div class="gl">${lines}</div></div>`;
+    }
+    const rows = filtered.map(p => ({p, pr: prodPrices(p.bc)})).filter(x => Object.keys(x.pr).length)
+      .sort((a,b) => Object.keys(b.pr).length - Object.keys(a.pr).length || Math.min(...Object.values(a.pr)) - Math.min(...Object.values(b.pr)));
+    h += `<h2>Konkretni proizvodi (${rows.length})</h2>` + rows.slice(0, 40).map(({p, pr}) => {
+      const e = Object.entries(pr).sort((a,b) => a[1]-b[1]), m = e[0][1], nm = prodTxt({name: p.name, brand: p.brand}), t = [p.brand, packLabel(p.pk), p.pct && pctName(p.pct)].filter(Boolean).map(x => `<span class="tag">${esc(x)}</span>`).join(' ');
+      const a = p.pk ? parseFloat(p.pk) : 0, u = p.pk ? p.pk.slice(-1) : '', unit = a ? ` · ${rsd(u === 'k' ? m / a : m * 1000 / a)} /${u === 'k' ? 'kom' : u === 'v' ? 'l' : 'kg'}` : '';
+      return `<div class="card row pc">${thumb(p.bc, p.cat)}<div class="n"><b>${esc(p.name)}</b><div>${t}</div>${priceRow(e)}<div class="muted">${unit.replace(' · ', '')}</div></div>${star('p:'+p.bc, nm)}${addBtn('p:'+p.bc, nm, p.cat)}</div>`;
+    }).join('');
+    el.innerHTML = h; loadThumbs();
+    return;
+  }
+  const prodLine = x => `<li><label class="${chk[x.k]?'dn':''}"><input type="checkbox" data-chk="${esc(x.k)}" ${chk[x.k]?'checked':''}> ${thumb(x.d.bc, catOfBc(x.d.bc))}<span><b>${esc(prodTxt(x.d))}</b>${x.k[0]==='*'?`<br><small class="muted">za: ${esc(x.n.replace(/ \(bilo koja marka\)$/, ''))}</small>`:''}${x.d.base>x.d.p?`<br><small class="save">akcija${x.d.ends?' do '+fmtD(x.d.ends):''} (bez akcije ${rsd(x.d.base)})</small>`:''}</span></label><span class="pp"><b>${rsd(x.p*x.q)}</b><span class="qty"><button data-q="${cart.findIndex(c => c.k === x.k)}" data-d="-1">−</button> ${x.q} <button data-q="${cart.findIndex(c => c.k === x.k)}" data-d="1">+</button><button class="x" data-rm="${cart.findIndex(c => c.k === x.k)}" title="Ukloni">✕</button></span></span></li>`;
+  const fav_ = () => Object.entries(fav).map(([k,n]) => `<div class="card row pc">${keyThumb(k)}<div class="n"><b>${esc(n)}</b><div class="muted">${minTxt(k)}</div></div>${star(k,n)}${addBtn(k,n)}</div>`).join('');
+  const freq_ = n => Object.entries(freq).sort((a,b)=>b[1].c-a[1].c).slice(0,n).map(([k,v]) => `<span class="chip" data-add="${esc(k)}" data-n="${esc(v.n)}">${esc(v.n)} ×${v.c}</span>`).join('');
+  const lists_ = () => Object.entries(lists).map(([n,l]) => `<div class="card row"><div class="n"><b>${esc(n)}</b> <span class="muted">${l.length} stavki</span></div><button class="p" data-loadl="${esc(n)}">Učitaj</button><button data-dell="${esc(n)}">✕</button></div>`).join('');
+  let h = '';
+  if (tab === 'cart') {
+    h += '<button class="ghost" data-imp>📋 Nalepi listu ili recept</button>';
+    if (!cart.length) {
+      h += empty('🛒', 'Korpa je prazna', 'Pretraži proizvod iznad (npr. „mleko 2,8%“), nalepi listu ili recept, ili izaberi nešto što često kupuješ.');
+      if (Object.keys(freq).length) h += '<h2>Često kupujem</h2>' + freq_(8);
+      if (Object.keys(lists).length) h += '<h2>Sačuvane liste</h2>' + lists_();
+    } else {
+      const r = lastPlan = plan(MODES.find(m=>m[0]===mode)[3], mode === 'one' ? 0 : pen * 100);
+      const one = plan(1), opt = plan(99), oneName = Object.keys(one.stores).map(c => NAMES[c]).join(' + ');
+      h += `<h2>Najpovoljnije</h2><div class="card hero"><div class="tot">${esc(Object.keys(r.stores).sort().map(c => NAMES[c]).join(' + ') || '—')}</div><div class="tot2">${rsd(r.total)} RSD</div>`;
+      if (mode !== 'one' && one.sc[0] === r.sc[0] && one.total > r.total) h += `<div class="save">${rsd(one.total-r.total)} jeftinije nego sve u jednoj radnji (${esc(oneName)})</div>`;
+      if (mode !== 'opt' && opt.sc[0] === r.sc[0] && r.total > opt.total) h += `<div class="muted">sa još radnji do ${rsd(r.total-opt.total)} jeftinije (manje od tvog praga)</div>`;
+      h += '</div><div class="seg">' + MODES.map(m => `<button data-mode="${m[0]}" class="${m[0]===mode?'on':''}">${m[1]}<br><small>${m[2]}</small></button>`).join('') + '</div>';
+      if (mode !== 'one') h += `<div class="muted" style="margin-top:8px">Dodatna radnja se isplati od uštede: <input id="pen" type="number" min="0" step="50" value="${pen}" style="width:70px"> RSD</div>`;
+      h += `<h2>Gde šta kupiti · ${cart.length} ${cart.length % 10 === 1 && cart.length !== 11 ? 'stavka' : [2,3,4].includes(cart.length % 10) && ![12,13,14].includes(cart.length) ? 'stavke' : 'stavki'}</h2>`;
+      for (const [ch, items] of Object.entries(r.stores).sort()) {
+        const sub = items.reduce((s,x)=>s+x.p*x.q,0);
+        h += `<div class="card"><div class="row sh"><b>${chainIco(ch)} ${NAMES[ch]}</b><b>${rsd(sub)}</b></div><ul>${items.map(prodLine).join('')}</ul></div>`;
+      }
+      if (r.missing.length) h += `<div class="card"><div class="row sh"><b>⚠ Nema u odabranim radnjama</b></div>` + r.missing.map(n => { const i = cart.findIndex(c => c.n === n); return `<div class="li"><div class="n">${esc(n)}</div><button class="x" data-rm="${i}" title="Ukloni">✕</button></div>`; }).join('') + '</div>';
+      h += '<div class="row" style="margin:8px 0 4px"><button data-savel>💾 Sačuvaj kao listu</button><button data-clear>🗑 Isprazni</button></div>';
+      h += '<button style="width:100%;margin-top:8px" data-share>📤 Podeli listu</button><button class="p" style="width:100%;margin-top:8px" data-done>✔ Kupljeno</button>';
+    }
+  } else if (tab === 'mine') {
+    if (!Object.keys(fav).length && !Object.keys(freq).length && !Object.keys(lists).length) h += empty('⭐', 'Još nema ničeg', 'Ovde se skupljaju tvoji omiljeni proizvodi (☆), često kupovano i sačuvane liste.');
+    if (Object.keys(fav).length) h += '<h2>Omiljeno</h2>' + fav_();
+    if (Object.keys(freq).length) h += '<h2>Često kupujem</h2>' + freq_(20);
+    if (Object.keys(lists).length) h += '<h2>Sačuvane liste</h2>' + lists_();
+  } else if (tab === 'prices') {
+    h += pricesHtml();
+  } else {
+    h += `<h2>Radnje koje mi odgovaraju</h2><div class="card">` + Object.keys(FILES).map(c => `<span class="chip ${off.includes(c)?'off':''}" data-chain="${c}">${chainIco(c)}${NAMES[c]}</span>`).join('') +
+      `<span class="chip ${useSale?'':'off'}" data-sale>akcijske cene</span><div class="muted">Svaki format je posebna radnja (Maxi, Mega Maxi, Idea, Mercator, Roda...). Dodirni da je uključiš ili isključiš iz poređenja.</div></div>` +
+      `<h2>Cene od</h2><div class="card muted">${Object.entries(dates).map(([c,d]) => `${NAMES[c]} ${fmtD(d)}`).join(' · ')}</div>` +
+      `<h2>Podaci</h2><div class="card"><div class="muted">Korpa, omiljeno i liste čuvaju se samo u ovom telefonu. Sačuvaj ih u fajl da ih ne izgubiš.</div><div class="row" style="margin-top:8px"><button data-export>⬇ Sačuvaj u fajl</button><label class="btn">⬆ Učitaj iz fajla<input type="file" id="impfile" accept=".json,application/json" hidden></label></div></div>` +
+      '<h2>O aplikaciji</h2><div class="card muted">Cene su iz javno objavljenih cenovnika trgovaca (data.gov.rs) i informativne su: proveri cenu na polici. Slike: Open Food Facts. Podaci su preuzeti sa sajtova trgovaca i portala data.gov.rs (licenca SODL), obrađeni za potrebe aplikacije (spojeni po barkodu, istorija cena dopunjena); datum preuzimanja vidiš pod „Cene od“.</div>';
+  }
+  el.innerHTML = bannerHtml() + h;
+  loadThumbs();
+}
+function unitTxt(it) {   // cena po kg/l (g i ml su u feedu "g") ili po komadu
+  const p = Object.values(itemPrices(it[0])); if (!p.length || !it[3]) return '';
+  const m = Math.min(...p);
+  return ` · ${rsd(it[4] === 'g' ? m*1000/it[3] : m/it[3])} /${it[4] === 'g' ? 'kg·l' : 'kom'}`;
+}
+function minTxt(key) {
+  const p = itemPrices(key), e = Object.entries(p).sort((a,b)=>a[1]-b[1]);
+  return e.map(([c,v],i) => `${i?'':'<b>'}${NAMES[c]} ${rsd(v)}${i?'':'</b>'}`).join(' · ') || 'nema u odabranim radnjama';
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-add],[data-q],[data-mode],[data-done],[data-fav],[data-chain],[data-sale],[data-hist],[data-chk],[data-share],[data-sug],[data-catf],[data-imp],[data-impgo],[data-impadd],[data-impback],[data-impx],[data-fp],[data-fb],[data-fm],[data-fs],[data-ft],[data-tab],[data-pv],[data-dm],[data-dch],[data-dcat],[data-bnx],[data-rm],[data-clear],[data-savel],[data-loadl],[data-dell],[data-export]'); if (!t) return;
+  const d = t.dataset;
+  if (d.pv) { pricesView = d.pv; localStorage.pv = pricesView; render(); return; }
+  if (d.dm) { dealsMin = +d.dm; render(); return; }
+  if ('dch' in d) { dealsChain = d.dch || null; render(); return; }
+  if ('dcat' in d) { dealsCat = d.dcat || null; render(); return; }
+  if ('bnx' in d) { banner = null; localStorage.banner = 'null'; render(); return; }
+  if (d.tab) { tab = d.tab; localStorage.tab = tab; $('#q').value = query = ''; imp = null; window.scrollTo(0, 0); render(); return; }
+  if ('imp' in d) { imp = {text:'', rows:null}; render(); return; }
+  if ('impx' in d) { imp = null; render(); return; }
+  if ('impgo' in d) { imp.rows = parseImport(imp.text); render(); return; }
+  if ('impback' in d) { imp.rows = null; render(); return; }
+  if ('impadd' in d) {
+    imp.rows.filter(r => r.sel >= 0).forEach(r => { const o = r.opts[r.sel], c = cart.find(x => x.k === o.k); c ? c.q++ : cart.push({k:o.k, n:o.n, q:1}); });
+    imp = null; save(); render(); return;
+  }
+  const tog = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : [...arr, v];
+  if (d.fp) { fac.p = d.fp; render(); return; }
+  if (d.fb) { fac.b = tog(fac.b, d.fb); render(); return; }
+  if (d.fm) { fac.m = tog(fac.m, d.fm); render(); return; }
+  if (d.fs) { fac.s = tog(fac.s, d.fs); render(); return; }
+  if (d.ft) { fac.t = tog(fac.t, d.ft); fac.p = null; render(); return; }   // druga vrsta/namena, druga pakovanja
+  if ('catf' in d) { catSel = d.catf || null; fac = {p:null, b:[], m:[], s:[], t:[]}; render(); return; }
+  if (d.sug) {
+    const q = $('#q'), parts = q.value.trim().split(/\s+/); parts[parts.length-1] = d.sug;
+    q.value = query = parts.join(' '); catSel = null; fac = {p:null, b:[], m:[], s:[], t:[]}; render(); return;
+  }
+  if (d.add) {
+    if (d.cat && query) pref[norm(query).split(/\s+/).filter(Boolean).join(' ')] = d.cat;   // zapamti izbor kategorije
+    const c = cart.find(x => x.k === d.add);
+    c ? c.q++ : cart.push({k:d.add, n:d.n, q:1});
+    toast('Dodato u korpu ✓');
+    $('#q').value = query = '';
+  } else if (d.rm) { cart.splice(d.rm, 1);
+  } else if ('clear' in d) { if (confirm('Isprazniti korpu?')) { cart = []; chk = {}; } else return;
+  } else if ('savel' in d) {
+    const n = (prompt('Ime liste (npr. Nedeljna kupovina):') || '').trim(); if (!n) return;
+    lists[n] = cart.map(c => ({...c}));
+  } else if (d.loadl) { (lists[d.loadl] || []).forEach(l => { const c = cart.find(x => x.k === l.k); c ? c.q += l.q : cart.push({...l}); });
+  } else if (d.dell) { if (confirm('Obrisati listu „' + d.dell + '“?')) delete lists[d.dell]; else return;
+  } else if ('export' in d) { exportData(); return;
+  } else if (d.q) {
+    const c = cart[d.q]; c.q += +d.d; if (c.q < 1) cart.splice(d.q, 1);
+  } else if (d.mode) mode = d.mode;
+  else if (d.fav) fav[d.fav] ? delete fav[d.fav] : fav[d.fav] = d.n;
+  else if (d.chain) {
+    off = off.includes(d.chain) ? off.filter(c => c !== d.chain) : [...off, d.chain];
+    if (!off.includes(d.chain)) { hist = null; save(); if (!price[d.chain]) { toast('Učitavam ' + NAMES[d.chain] + '…'); loadChain(d.chain).then(render); return; } }   // uključena radnja koja još nije učitana
+  }
+  else if ('sale' in d) useSale = !useSale;
+  else if (d.chk) chk[d.chk] ? delete chk[d.chk] : chk[d.chk] = true;
+  else if ('share' in d) { share(); return; }
+  else if ('hist' in d) { t.textContent = 'Učitavam…'; loadHist(); return; }
+  else if ('done' in d) { cart.forEach(c => { const f = freq[c.k] ??= {n:c.n,c:0}; f.c++; }); cart = []; chk = {}; }
+  save(); render();
+});
+document.addEventListener('toggle', e => { if (e.target.tagName === 'DETAILS') fOpen = e.target.open; }, true);
+document.addEventListener('input', e => { if (e.target.id === 'imptxt') imp.text = e.target.value; });
+document.addEventListener('change', async e => {
+  const dd = e.target.dataset;
+  if (e.target.id === 'impfile') { const f = e.target.files[0]; if (f) f.text().then(importData); return; }
+  if (dd.iq != null) { imp.rows[dd.iq] = mkRow(imp.rows[dd.iq].raw, norm(e.target.value).trim()); render(); return; }
+  if (dd.isel != null) { imp.rows[dd.isel].sel = +e.target.value; render(); return; }
+  if (e.target.id === 'pen') { pen = Math.max(0, +e.target.value || 0); save(); render(); } });
+function exportData() {
+  const data = {cart, freq, fav, lists, pref, off, pen, mode, useSale}, a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
+  a.download = 'pirocanko-' + new Date().toLocaleDateString('sv') + '.json'; a.click();
+}
+function importData(text) {
+  try { const d = JSON.parse(text); ({cart = [], freq = {}, fav = {}, lists = {}, pref = {}, off = []} = d); pen = d.pen ?? pen; mode = d.mode || mode; useSale = d.useSale ?? useSale; save(); alert('Podaci učitani.'); location.reload(); }
+  catch { alert('Fajl nije ispravan.'); }
+}
+function share() {
+  const t = Object.entries(lastPlan.stores).sort().map(([ch, it]) => `${NAMES[ch]} (${rsd(it.reduce((s,x)=>s+x.p*x.q,0))} RSD)\n` + it.map(x => '• ' + prodTxt(x.d) + (x.q>1 ? ' ×'+x.q : '') + ' – ' + rsd(x.p*x.q)).join('\n')).join('\n\n') + `\n\nUkupno ${rsd(lastPlan.total)} RSD`;
+  if (navigator.share) return navigator.share({text: t}).catch(()=>{});
+  const ta = document.body.appendChild(document.createElement('textarea'));   // http (bez HTTPS) nema share ni clipboard API
+  ta.value = t; ta.select(); document.execCommand('copy'); ta.remove(); alert('Lista kopirana');
+}
+$('#q').addEventListener('input', e => { query = e.target.value.trim(); catSel = null; fac = {p:null, b:[], m:[], s:[], t:[]}; if (query) imp = null; render(); });
+
+load().catch(e => { $('#st').textContent = 'Greška pri učitavanju cena: ' + e.message; });
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
